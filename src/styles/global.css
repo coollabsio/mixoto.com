@@ -158,7 +158,13 @@ strong {
   z-index: 50;
   background: rgb(11 10 15 / 0.3);
   backdrop-filter: blur(24px);
-  -webkit-backdrop-filter: blur(24px);
+}
+
+/* Keep the Safari fallback separate so minification preserves both rules. */
+@supports not (backdrop-filter: blur(24px)) {
+  .site-header {
+    -webkit-backdrop-filter: blur(24px);
+  }
 }
 
 .nav {
