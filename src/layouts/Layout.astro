@@ -69,24 +69,35 @@ const schema = {
     <header class="site-header">
       <nav class="nav container" aria-label="Main">
         <a class="brand" href={home || "#top"} aria-label="Mixoto home">
-          <Logo size={28} />
+          <Logo size={24} />
           <span>Mixoto</span>
         </a>
-        <ul class="nav-links">
-          <li><a href={`${home}#how-it-works`}>How it works</a></li>
-          <li><a href={`${home}#features`}>Features</a></li>
-          <li><a href={`${home}#setup`}>Setup</a></li>
-          <li><a href={`${home}#faq`}>FAQ</a></li>
-        </ul>
-        <div class="nav-actions">
-          <a class="nav-github" href={links.source} aria-label="Mixoto on GitHub">
-            <Icon name="github" />
-            <span class="nav-github-label">GitHub</span>
-          </a>
-          <a class="btn btn-primary btn-sm" href={links.download}>
-            <Icon name="download" size={16} />
-            Download
-          </a>
+        <a class="btn btn-primary tablet-download" href={links.download}>
+          <Icon name="download" size={16} />
+          Download
+        </a>
+        <button class="nav-toggle" aria-label="Menu" aria-controls="navigation" aria-expanded="false">
+          <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+            <path d="M2 5h16M2 10h16M2 15h16" />
+          </svg>
+        </button>
+        <div id="navigation">
+          <ul class="nav-links">
+            <li><a href={`${home}#how-it-works`}>How it works</a></li>
+            <li><a href={`${home}#features`}>Features</a></li>
+            <li><a href={`${home}#setup`}>Setup</a></li>
+            <li><a href={`${home}#faq`}>FAQ</a></li>
+          </ul>
+          <div class="nav-actions">
+            <a class="nav-github" href={links.source} aria-label="Mixoto on GitHub">
+              <Icon name="github" />
+              GitHub
+            </a>
+            <a class="btn btn-primary" href={links.download}>
+              <Icon name="download" size={16} />
+              Download
+            </a>
+          </div>
         </div>
       </nav>
     </header>
@@ -99,7 +110,7 @@ const schema = {
       <div class="container footer-grid">
         <div class="footer-brand">
           <a class="brand" href={home || "#top"} aria-label="Mixoto home">
-            <Logo size={28} />
+            <Logo size={24} />
             <span>Mixoto</span>
           </a>
           <p>A native audio mixer for macOS, with separate Monitor and Stream levels.</p>
@@ -128,5 +139,39 @@ const schema = {
         <p>macOS is a trademark of Apple Inc. Mixoto is not affiliated with Apple.</p>
       </div>
     </footer>
+    <script>
+      import { findInstaller } from "../data/download.mjs";
+
+      const menu = document.querySelector<HTMLButtonElement>(".nav-toggle")!;
+      const nav = menu.closest("nav")!;
+      const closeMenu = () => menu.setAttribute("aria-expanded", "false");
+      menu.addEventListener("click", () => {
+        menu.setAttribute("aria-expanded", String(menu.getAttribute("aria-expanded") !== "true"));
+      });
+      document.addEventListener("click", (event) => {
+        if (!menu.contains(event.target as Node)) closeMenu();
+      });
+      nav.addEventListener("keydown", (event) => {
+        if (event.key === "Escape" && menu.getAttribute("aria-expanded") === "true") {
+          closeMenu();
+          menu.focus();
+        }
+      });
+      nav.addEventListener("focusout", (event) => {
+        if (event.relatedTarget && !nav.contains(event.relatedTarget as Node)) closeMenu();
+      });
+
+      for (const link of document.querySelectorAll<HTMLAnchorElement>('a[href$=".dmg"]')) {
+        link.addEventListener("click", async (event) => {
+          if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+          event.preventDefault();
+          if (link.hasAttribute("aria-busy")) return;
+          link.setAttribute("aria-busy", "true");
+          const asset = await findInstaller().catch(() => null);
+          link.removeAttribute("aria-busy");
+          window.location.assign(asset?.browser_download_url ?? link.href);
+        });
+      }
+    </script>
   </body>
 </html>

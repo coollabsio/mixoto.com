@@ -15,11 +15,16 @@ check((html.match(/<h1[\s>]/g) ?? []).length === 1, "exactly one h1");
 for (const tag of ["og:title", "og:description", "og:image", "og:url", "twitter:card"]) {
   check(html.includes(`property="${tag}"`) || html.includes(`name="${tag}"`), `meta ${tag}`);
 }
-check(!/<script(?![^>]*application\/ld\+json)/.test(html), "no client JavaScript");
+check(!existsSync(new URL("download.html", dist)), "no intermediate download page");
 check(all(/<img ([^>]*)>/g).every((attrs) => / alt="[^"]+"/.test(attrs)), "every img has alt text");
 
-const download = "https://github.com/coollabsio/Mixoto/releases/latest";
-check(html.includes(`href="${download}"`), "download link");
+for (const page of [html, read("404.html")]) {
+  const downloads = [...page.matchAll(/<a [^>]*href="([^"]+)"[^>]*>[^]*?<\/a>/g)]
+    .filter(([tag]) => tag.includes("Download"));
+  check(downloads.length && downloads.every(([, url]) =>
+    /^https:\/\/github\.com\/coollabsio\/mixoto\/releases\/download\/[^/]+\/[^/]+\.dmg$/i.test(url)
+  ), "download buttons link directly to GitHub DMGs");
+}
 check(html.includes('href="https://github.com/coollabsio/Mixoto"'), "source link");
 
 const ids = new Set(all(/ id="([^"]+)"/g));

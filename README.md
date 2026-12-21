@@ -4,7 +4,7 @@
 
 Product and download website for [Mixoto](https://github.com/coollabsio/Mixoto), a native macOS audio mixer by coolLabs.
 
-Static site: [Astro](https://docs.astro.build) 7, plain CSS, no client JavaScript.
+Static site: [Astro](https://docs.astro.build) 7, plain CSS, with JavaScript for the mobile menu and installer updates.
 
 ## Develop
 
@@ -23,6 +23,10 @@ bun run check      # meta, links, anchors, sitemap, robots, 404
 node scripts/check.mjs --online   # also requests every external link
 bun run preview    # serve dist/ locally
 ```
+
+## Downloads
+
+Download buttons link directly to a GitHub DMG. Each normal click checks for the newest stable release with an installer. If the lookup fails or JavaScript is disabled, the browser uses the direct link in `src/data/links.ts`. Update this fallback when a new installer ships.
 
 ## Content
 
