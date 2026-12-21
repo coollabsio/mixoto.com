@@ -1,0 +1,132 @@
+---
+import "../styles/global.css";
+import Logo from "../components/Logo.astro";
+import Icon from "../components/Icon.astro";
+import { links } from "../data/links";
+
+interface Props {
+  title: string;
+  description: string;
+  noindex?: boolean;
+}
+
+const { title, description, noindex = false } = Astro.props;
+const path = Astro.url.pathname.replace(/(index)?\.html$/, "").replace(/\/$/, "");
+const canonical = new URL(path || "/", Astro.site).href;
+const ogImage = new URL("/og-image.png", Astro.site).href;
+const ogImageAlt = "Mixoto: separate Monitor and Stream levels for every app and microphone on your Mac.";
+const home = path === "" ? "" : "/";
+
+const schema = {
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  name: "Mixoto",
+  description,
+  url: "https://mixoto.com/",
+  applicationCategory: "MultimediaApplication",
+  operatingSystem: "macOS 15 or later",
+  downloadUrl: links.download,
+  releaseNotes: links.releases,
+  image: new URL("/images/mixer.webp", Astro.site).href,
+  author: { "@type": "Organization", name: "coolLabs", url: links.coollabs },
+};
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
+    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#0b0a0f" />
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    <link rel="preload" href="/fonts/geist-sans-variable.woff2" as="font" type="font/woff2" crossorigin />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Mixoto" />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={ogImageAlt} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage} />
+    <meta name="twitter:image:alt" content={ogImageAlt} />
+    {!noindex && <script type="application/ld+json" set:html={JSON.stringify(schema)} />}
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="site-header">
+      <nav class="nav container" aria-label="Main">
+        <a class="brand" href={home || "#top"} aria-label="Mixoto home">
+          <Logo size={28} />
+          <span>Mixoto</span>
+        </a>
+        <ul class="nav-links">
+          <li><a href={`${home}#how-it-works`}>How it works</a></li>
+          <li><a href={`${home}#features`}>Features</a></li>
+          <li><a href={`${home}#setup`}>Setup</a></li>
+          <li><a href={`${home}#faq`}>FAQ</a></li>
+        </ul>
+        <div class="nav-actions">
+          <a class="nav-github" href={links.source} aria-label="Mixoto on GitHub">
+            <Icon name="github" />
+            <span class="nav-github-label">GitHub</span>
+          </a>
+          <a class="btn btn-primary btn-sm" href={links.download}>
+            <Icon name="download" size={16} />
+            Download
+          </a>
+        </div>
+      </nav>
+    </header>
+
+    <main id="main" tabindex="-1">
+      <slot />
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-grid">
+        <div class="footer-brand">
+          <a class="brand" href={home || "#top"} aria-label="Mixoto home">
+            <Logo size={28} />
+            <span>Mixoto</span>
+          </a>
+          <p>A native audio mixer for macOS, with separate Monitor and Stream levels.</p>
+          <p class="footer-made">Made by <a href={links.coollabs}>coolLabs</a>.</p>
+        </div>
+        <div>
+          <h2 class="footer-title">Product</h2>
+          <ul class="footer-list">
+            <li><a href={links.download}>Download for macOS</a></li>
+            <li><a href={links.releases}>Release notes</a></li>
+            <li><a href={links.source}>Source code</a></li>
+            <li><a href={links.issues}>Report an issue</a></li>
+          </ul>
+        </div>
+        <div>
+          <h2 class="footer-title">Docs</h2>
+          <ul class="footer-list">
+            <li><a href={links.readme}>Getting started</a></li>
+            <li><a href={links.virtualDevice}>Virtual device setup</a></li>
+            <li><a href={links.updates}>App updates</a></li>
+            <li><a href={links.verification}>Verification status</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="container footer-bottom">
+        <p>macOS is a trademark of Apple Inc. Mixoto is not affiliated with Apple.</p>
+      </div>
+    </footer>
+  </body>
+</html>

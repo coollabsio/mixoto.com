@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://mixoto.com/sitemap-index.xml

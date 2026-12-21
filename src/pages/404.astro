@@ -1,0 +1,19 @@
+---
+import Layout from "../layouts/Layout.astro";
+import Icon from "../components/Icon.astro";
+import { links } from "../data/links";
+---
+
+<Layout title="Page not found | Mixoto" description="This page does not exist." noindex>
+  <section class="container not-found" aria-labelledby="nf-title">
+    <h1 id="nf-title">Page not found<span class="accent">.</span></h1>
+    <p>This page does not exist. Go back to the home page or download Mixoto.</p>
+    <div class="cta-row">
+      <a class="btn btn-secondary btn-lg" href="/">Home page</a>
+      <a class="btn btn-primary btn-lg" href={links.download}>
+        <Icon name="download" />
+        Download for macOS
+      </a>
+    </div>
+  </section>
+</Layout>

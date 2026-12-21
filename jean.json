@@ -1,0 +1,13 @@
+{
+  "scripts": {
+    "setup": "bun install",
+    "teardown": null,
+    "run": "bun run dev"
+  },
+  "ports": [
+    {
+      "port": 4325,
+      "label": "mixoto.com (Astro)"
+    }
+  ]
+}

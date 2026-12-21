@@ -1,0 +1,364 @@
+---
+import Layout from "../layouts/Layout.astro";
+import Icon from "../components/Icon.astro";
+import { links } from "../data/links";
+
+const features = [
+  {
+    icon: "sliders",
+    title: "Two faders per channel",
+    text: "Each channel has a Monitor level and a Stream level, with a separate mute for each.",
+  },
+  {
+    icon: "app",
+    title: "App channels",
+    text: "Give an app its own channel. Mixoto captures that app's audio after you grant recording access.",
+  },
+  {
+    icon: "system",
+    title: "System channel",
+    text: "A permanent System channel receives all audio that no other channel uses.",
+  },
+  {
+    icon: "mic",
+    title: "Microphone effects",
+    text: "Low Cut at 80 or 120 Hz, and Voice Focus with Apple's on-device voice isolation. Voice Focus adds about 60 ms of delay.",
+  },
+  {
+    icon: "input",
+    title: "Built-in virtual input",
+    text: "Mixoto Stream Mix comes with the app. Rename it if you like: saved setups find it by a fixed ID.",
+  },
+  {
+    icon: "headphones",
+    title: "Stream-only mode",
+    text: "Set Monitor to Off when you only need the Stream Mix. Stream Mix keeps running.",
+  },
+  {
+    icon: "menubar",
+    title: "Menu bar access",
+    text: "Mixoto adds an icon to the menu bar with the same three-fader design as the app icon.",
+  },
+  {
+    icon: "refresh",
+    title: "In-app updates",
+    text: "Release builds check for updates and tell you first. Downloads are signature-checked before install.",
+  },
+] as const;
+
+const useCases = [
+  {
+    icon: "record",
+    title: "Recordings",
+    text: "Record your voice and app audio together, with Stream levels set for the recording and not for your ears.",
+  },
+  {
+    icon: "call",
+    title: "Calls",
+    text: "Select Mixoto Stream Mix as the microphone in a call app to share your mic and an app's sound together.",
+  },
+  {
+    icon: "broadcast",
+    title: "Streams",
+    text: "Any app that accepts audio input can read the mix. Streaming software can use it, but is not required.",
+  },
+] as const;
+
+const faqs = [
+  {
+    q: "Do I need OBS, BlackHole or audio hardware?",
+    a: "No. The Mixoto Stream Mix virtual device comes with the app. You do not need OBS, a separate BlackHole install or external hardware.",
+  },
+  {
+    q: "Which apps can use Mixoto Stream Mix?",
+    a: "Any app that accepts an audio input, for example a recorder or a call app. Select Mixoto Stream Mix as its microphone or input.",
+  },
+  {
+    q: "Does the Monitor level change what other people hear?",
+    a: "No. Monitor is only what you hear. Stream levels and Stream mutes control the Stream Mix. You can also turn Monitor off.",
+  },
+  {
+    q: "Why does the installer ask for administrator access?",
+    a: "The virtual device installs into the macOS audio system. The installer then restarts Core Audio, so system audio stops for a few seconds. Mixoto does not collect or save your password.",
+  },
+  {
+    q: "Why do I need headphones?",
+    a: "If your speakers play your microphone and app audio, the microphone can pick it up again. Headphones prevent this feedback.",
+  },
+  {
+    q: "How do updates work?",
+    a: "Release builds check for updates about once a day and notify you before they install. An app update restarts Mixoto, which stops audio for a moment. If a release changes the virtual device, use Mixoto > Reinstall Virtual Device after the update.",
+  },
+  {
+    q: "How do I remove the virtual device?",
+    a: "Closing Mixoto does not remove the device. The setup guide shows how to remove it.",
+    link: { href: links.removeDevice, label: "Read the removal steps" },
+  },
+  {
+    q: "Is Mixoto ready for important work?",
+    a: "Mixoto is an early release. Live audio routing is not yet fully verified, so make a short test recording before you depend on it.",
+    link: { href: links.verification, label: "Read the verification status" },
+  },
+] as const;
+---
+
+<Layout
+  title="Mixoto: audio mixer for macOS with separate Monitor and Stream mixes"
+  description="Mixoto is a native macOS audio mixer. Set separate Monitor and Stream levels for each app and microphone, then select Mixoto Stream Mix in any recording or call app. macOS 15 or later."
+>
+  <section class="hero" id="top" aria-labelledby="hero-title">
+    <div class="container hero-inner">
+      <a class="pill" href={links.releases}>
+        <span class="pill-dot" aria-hidden="true"></span>
+        Early release. Read the release notes
+        <Icon name="arrow" size={14} />
+      </a>
+      <h1 id="hero-title">
+        One mix for your ears.<br />
+        One for everyone else<span class="accent">.</span>
+      </h1>
+      <p class="lead">
+        Mixoto is a native audio mixer for macOS. Set separate Monitor and Stream levels for each app
+        and microphone. Then select <strong>Mixoto Stream Mix</strong> in your recording or call app.
+      </p>
+      <div class="cta-row">
+        <a class="btn btn-primary btn-lg" href={links.download}>
+          <Icon name="download" />
+          Download for macOS
+        </a>
+        <a class="btn btn-secondary btn-lg" href={links.source}>
+          <Icon name="github" />
+          View source
+        </a>
+      </div>
+      <ul class="meta-row" aria-label="Requirements">
+        <li>macOS 15 or later</li>
+        <li>Apple silicon and Intel</li>
+        <li>No OBS or BlackHole needed</li>
+      </ul>
+    </div>
+
+    <figure class="container shot">
+      <div class="shot-frame">
+        <img
+          src="/images/mixer.webp"
+          width="1568"
+          height="1066"
+          alt="The Mixoto window. Monitor is set to the default system output and the Stream Mix input is Mixoto Stream Mix. Four channels, System, Mic, Klack and Helium, each have a Monitor fader, a Stream fader and mute buttons."
+          fetchpriority="high"
+          decoding="async"
+        />
+      </div>
+      <figcaption>Each channel has its own Monitor and Stream fader.</figcaption>
+    </figure>
+  </section>
+
+  <section class="section" id="how-it-works" aria-labelledby="how-title">
+    <div class="container">
+      <div class="section-head">
+        <p class="eyebrow">How it works</p>
+        <h2 id="how-title">Every source goes to two mixes</h2>
+        <p>
+          Mixoto sends each app and microphone to your headphones and to a virtual input. Each mix has
+          its own levels, so a change for your ears does not change the recording.
+        </p>
+      </div>
+
+      <div class="flow" role="img" aria-label="Diagram: apps, microphones and system audio go into Mixoto. Mixoto sends a Monitor mix to your headphones and a Stream mix to the Mixoto Stream Mix input, which recorders and call apps read.">
+        <div class="flow-col">
+          <p class="flow-label">Sources</p>
+          <div class="node"><Icon name="mic" /> Microphones</div>
+          <div class="node"><Icon name="app" /> Apps</div>
+          <div class="node"><Icon name="system" /> System audio</div>
+        </div>
+        <div class="flow-link" aria-hidden="true"></div>
+        <div class="flow-col flow-mixer">
+          <p class="flow-label">Mixoto</p>
+          <div class="mixer-card">
+            <div class="fader-pair">
+              <div class="fader"><span style="--level: 82%"></span></div>
+              <div class="fader stream"><span style="--level: 46%"></span></div>
+            </div>
+            <div class="fader-pair">
+              <div class="fader"><span style="--level: 64%"></span></div>
+              <div class="fader stream"><span style="--level: 70%"></span></div>
+            </div>
+            <div class="fader-pair">
+              <div class="fader"><span style="--level: 70%"></span></div>
+              <div class="fader stream"><span style="--level: 38%"></span></div>
+            </div>
+          </div>
+          <div class="legend">
+            <span><i class="swatch monitor"></i>Monitor</span>
+            <span><i class="swatch stream"></i>Stream</span>
+          </div>
+        </div>
+        <div class="flow-link" aria-hidden="true"></div>
+        <div class="flow-col">
+          <p class="flow-label">Outputs</p>
+          <div class="node node-out">
+            <Icon name="headphones" />
+            <span><strong>Monitor</strong><small>Your headphones</small></span>
+          </div>
+          <div class="node node-out node-stream">
+            <Icon name="input" />
+            <span><strong>Mixoto Stream Mix</strong><small>Recorders and call apps</small></span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="features" aria-labelledby="features-title">
+    <div class="container">
+      <div class="section-head">
+        <p class="eyebrow">Features</p>
+        <h2 id="features-title">Small app, clear controls</h2>
+        <p>Mixoto is a native Mac app. It does only the mixing, and you control it from one window.</p>
+      </div>
+      <ul class="feature-grid">
+        {
+          features.map((f) => (
+            <li class="card">
+              <span class="card-icon">
+                <Icon name={f.icon} size={20} />
+              </span>
+              <h3>{f.title}</h3>
+              <p>{f.text}</p>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <section class="section" id="use-cases" aria-labelledby="use-title">
+    <div class="container">
+      <div class="section-head">
+        <p class="eyebrow">Use cases</p>
+        <h2 id="use-title">Use it with the apps you already have</h2>
+      </div>
+      <ul class="use-grid">
+        {
+          useCases.map((u) => (
+            <li class="card card-use">
+              <span class="card-icon">
+                <Icon name={u.icon} size={20} />
+              </span>
+              <h3>{u.title}</h3>
+              <p>{u.text}</p>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <section class="section" id="setup" aria-labelledby="setup-title">
+    <div class="container setup">
+      <div class="section-head section-head-left">
+        <p class="eyebrow">Setup</p>
+        <h2 id="setup-title">Ready in three steps</h2>
+        <p>
+          Download Mixoto from GitHub Releases, open the disk image and move Mixoto to Applications.
+          Then:
+        </p>
+        <a class="text-link" href={links.virtualDevice}>
+          Full virtual device guide <Icon name="arrow" size={14} />
+        </a>
+      </div>
+      <ol class="steps">
+        <li>
+          <h3>Install the virtual device</h3>
+          <p>
+            Click Install in Mixoto. macOS asks for administrator access. System audio stops for a few
+            seconds while Core Audio restarts.
+          </p>
+        </li>
+        <li>
+          <h3>Add your channels</h3>
+          <p>Add an app or microphone channel. Grant recording access when macOS asks.</p>
+        </li>
+        <li>
+          <h3>Select your outputs</h3>
+          <p>
+            Select headphones for Monitor. In your recording or call app, select{" "}
+            <strong>Mixoto Stream Mix</strong> as the input.
+          </p>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="section" id="requirements" aria-labelledby="req-title">
+    <div class="container">
+      <div class="req-grid">
+        <div class="card req-card">
+          <h2 id="req-title">Requirements</h2>
+          <ul class="checklist">
+            <li><Icon name="check" size={16} /> macOS 15 or later</li>
+            <li><Icon name="check" size={16} /> Apple silicon or Intel Mac (universal app)</li>
+            <li><Icon name="check" size={16} /> Administrator access to install the virtual device</li>
+            <li><Icon name="check" size={16} /> Headphones, to prevent microphone feedback</li>
+          </ul>
+        </div>
+        <div class="card req-card status-card">
+          <h2>Current status</h2>
+          <p>
+            Mixoto is an early release. Live audio routing is not yet fully verified. Test your setup
+            with a short recording before you use it for important work.
+          </p>
+          <p>
+            Found a problem? <a href={links.issues}>Open an issue on GitHub</a>.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="faq" aria-labelledby="faq-title">
+    <div class="container faq">
+      <div class="section-head">
+        <p class="eyebrow">FAQ</p>
+        <h2 id="faq-title">Questions and answers</h2>
+      </div>
+      <div class="faq-list">
+        {
+          faqs.map((item) => (
+            <details>
+              <summary>{item.q}</summary>
+              <div class="faq-body">
+                <p>{item.a}</p>
+                {"link" in item && (
+                  <p>
+                    <a class="text-link" href={item.link.href}>
+                      {item.link.label} <Icon name="arrow" size={14} />
+                    </a>
+                  </p>
+                )}
+              </div>
+            </details>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="section cta-section" aria-labelledby="cta-title">
+    <div class="container">
+      <div class="cta-card">
+        <h2 id="cta-title">Get Mixoto for your Mac<span class="accent">.</span></h2>
+        <p>Download the latest release from GitHub. macOS 15 or later.</p>
+        <div class="cta-row">
+          <a class="btn btn-primary btn-lg" href={links.download}>
+            <Icon name="download" />
+            Download for macOS
+          </a>
+          <a class="btn btn-secondary btn-lg" href={links.releases}>
+            Release notes
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+</Layout>
