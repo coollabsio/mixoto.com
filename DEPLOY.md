@@ -28,8 +28,10 @@ Repository secrets:
 | `COOLIFY_WEBHOOK` | Coolify app > Webhooks > Deploy webhook URL |
 | `COOLIFY_TOKEN` | Coolify API token with deploy permission |
 
-Coolify app: Docker Image type, image `ghcr.io/coollabsio/mixoto.com:latest`, port `80`, domain `https://mixoto.com`.
-The GHCR package must be public, or the server must log in to `ghcr.io`.
+Coolify Cloud app `mixoto.com` (uuid `dhmy5yeckbkd61khir3c9feq`): project **Core stuffs** > production, server **core-stuffs**.
+Docker Image type, image `ghcr.io/coollabsio/mixoto.com:latest`, port `80`, domains `https://mixoto.com` and `https://www.mixoto.com`.
+The Coolify Cloudflare integration manages the proxied `A` records. nginx redirects `www` to the apex.
+The GHCR package is public, so the server pulls without a login.
 
 Local test:
 
@@ -46,11 +48,7 @@ docker run --rm -p 8080:80 mixoto-site    # test at http://localhost:8080
 
 ## DNS
 
-Not configured yet. At the DNS provider for `mixoto.com`:
-
-1. Point the apex record (`A`/`AAAA`, or `ALIAS`/`CNAME` flattening) to the host.
-2. Point `www` with a `CNAME` to the same host, and redirect it to `https://mixoto.com`.
-3. Wait for HTTPS certificate issue on the host.
+Coolify creates the Cloudflare records for app domains. For a static host (Option B), point the apex and `www` records to that host.
 
 ## After deployment
 
