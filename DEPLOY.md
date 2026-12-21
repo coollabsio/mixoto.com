@@ -13,21 +13,30 @@ The site is static. Any static host can serve it.
 Pages are built as `/index.html` and `/404.html` (`build.format: "file"`, no trailing slashes).
 Configure the host to serve `404.html` for unknown paths.
 
-## Option A: Docker (Coolify or any container host)
+## Option A: Docker image (current setup)
 
-The `Dockerfile` builds the site and serves `dist/` with nginx (`nginx.conf`).
+GitHub Actions (`.github/workflows/deploy.yml`) runs on every push to `main`:
+
+1. Builds the `Dockerfile` (Bun builds the site, `nginx:stable-alpine-slim` serves `dist/` with `nginx.conf`).
+2. Pushes `ghcr.io/coollabsio/mixoto.com:latest` and `:<commit sha>`.
+3. Calls the Coolify deploy webhook. Coolify pulls the new image.
+
+Repository secrets:
+
+| Secret | Value |
+| --- | --- |
+| `COOLIFY_WEBHOOK` | Coolify app > Webhooks > Deploy webhook URL |
+| `COOLIFY_TOKEN` | Coolify API token with deploy permission |
+
+Coolify app: Docker Image type, image `ghcr.io/coollabsio/mixoto.com:latest`, port `80`, domain `https://mixoto.com`.
+The GHCR package must be public, or the server must log in to `ghcr.io`.
+
+Local test:
 
 ```sh
 docker build -t mixoto-site .
 docker run --rm -p 8080:80 mixoto-site    # test at http://localhost:8080
 ```
-
-In Coolify:
-
-1. Create a new resource from this Git repository.
-2. Select the **Dockerfile** build pack. Port: `80`.
-3. Set the domain to `https://mixoto.com` (and `https://www.mixoto.com` if needed, with a redirect to the apex domain).
-4. Deploy, then open the generated URL and check the page before you change DNS.
 
 ## Option B: Static host (Cloudflare Pages, Netlify, GitHub Pages)
 

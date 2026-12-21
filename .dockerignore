@@ -1,5 +1,8 @@
-node_modules
-dist
-.astro
-.git
-.ai
+*
+!package.json
+!bun.lock
+!astro.config.mjs
+!tsconfig.json
+!nginx.conf
+!public
+!src
